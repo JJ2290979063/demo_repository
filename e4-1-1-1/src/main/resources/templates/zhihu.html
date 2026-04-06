@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知乎搜索 - 奥密克戎变异</title>
+    <!-- 引入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 配置 Tailwind 自定义颜色和字体 -->
+    <script>
+tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'zhihu-blue': '#056de8',
+                        'zhihu-blue-hover': '#045bbd',
+                        'zhihu-light-blue': '#e5f2ff',
+                        'zhihu-light-blue-hover': '#d4eaff',
+                        'zhihu-bg': '#f6f6f6',
+                        'zhihu-border': '#ebebeb',
+                        'zhihu-text-main': '#121212',
+                        'zhihu-text-gray': '#8590a6',
+                        'zhihu-red': '#f1403c',
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', 'Source Han Sans SC', 'Noto Sans CJK SC', 'WenQuanYi Micro Hei', 'sans-serif'],
+                    }
+</script>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/utils.js"></script>
+    <script src="/js/api.js"></script>
+</head>
+<body class="text-zhihu-text-main antialiased">
+
+<div class="page-container">
+
+    <!-- 顶部导航栏 -->
+    <header class="bg-white border-b border-gray-100 shadow-[0_1px_3px_rgba(18,18,18,0.05)] w-[1440px]">
+        <div class="w-[1032px] mx-auto h-[52px] flex items-center justify-between">
+            <!-- 左侧 Logo 与 链接 -->
+            <div class="flex items-center gap-6">
+                <a href="#" class="text-zhihu-blue font-bold text-[30px] tracking-widest" style="font-family: 'Zhihu', sans-serif;">知乎</a>
+                <nav class="flex items-center text-[15px] text-zhihu-text-gray gap-6 mt-1">
+                    <a href="#" class="hover:text-zhihu-text-main text-zhihu-text-main font-medium">首页</a>
+                    <a href="#" class="hover:text-zhihu-text-main">会员</a>
+                    <a href="#" class="hover:text-zhihu-text-main">发现</a>
+                    <a href="#" class="hover:text-zhihu-text-main">等你来答</a>
+                </nav>
+            </div>
+
+            <!-- 中间 搜索框 -->
+            <div class="flex items-center w-[420px] ml-10">
+                <div class="flex w-full bg-zhihu-bg rounded-full border border-zhihu-border hover:border-gray-300 transition-colors focus-within:border-gray-300 overflow-hidden h-[34px]">
+                    <input type="text" value="奥密克戎变异" class="flex-grow bg-transparent px-4 py-1 text-[14px] outline-none text-zhihu-text-main" />
+                    <button class="bg-zhihu-blue hover:bg-zhihu-blue-hover text-white px-4 flex items-center justify-center transition-colors">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右侧 操作区 -->
+            <div class="flex items-center gap-6 text-[14px]">
+                <button class="flex items-center gap-1.5 text-zhihu-text-gray hover:text-zhihu-text-main transition-colors">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-gray-400"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    <span>无障碍</span>
+                </button>
+                <button id="login-btn" class="border border-zhihu-blue text-zhihu-blue px-4 py-[5px] rounded-[3px] font-medium hover:bg-blue-50 transition-colors">登录</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 二级筛选导航栏 -->
+    <div class="bg-white border-b border-zhihu-border shadow-[0_1px_2px_rgba(0,0,0,0.03)] w-[1440px]">
+        <div class="w-[1032px] mx-auto h-[48px] flex items-center justify-between px-2 text-[15px]">
+            <nav class="flex h-full">
+                <a href="#" class="h-full flex items-center px-4 font-bold text-zhihu-text-main border-b-[3px] border-zhihu-blue">综合</a>
+                <a href="#" class="h-full flex items-center px-4 text-zhihu-text-main hover:text-gray-900">用户</a>
+                <a href="#" class="h-full flex items-center px-4 text-zhihu-text-main hover:text-gray-900">话题</a>
+                <a href="#" class="h-full flex items-center px-4 text-zhihu-text-main hover:text-gray-900">视频</a>
+                <a href="#" class="h-full flex items-center px-4 text-zhihu-text-main hover:text-gray-900">学术</a>
+                <a href="#" class="h-full flex items-center px-4 text-zhihu-text-main hover:text-gray-900">专栏</a>
+                <a href="#" class="h-full flex items-center px-4 text-zhihu-text-main hover:text-gray-900">严选内容</a>
+                <a href="#" class="h-full flex items-center px-4 text-zhihu-text-main hover:text-gray-900">电子书</a>
+                <a href="#" class="h-full flex items-center px-4 text-zhihu-text-main hover:text-gray-900">圈子</a>
+            </nav>
+            <button class="flex items-center gap-1 text-[14px] text-zhihu-text-gray hover:text-gray-700">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                筛选
+            </button>
+        </div>
+    </div>
+
+    <!-- 主体内容区 -->
+    <main class="w-[1032px] mx-auto mt-2.5 flex justify-between pb-12">
+
+        <!-- 左侧：搜索结果列表 -->
+        <div class="w-[694px] flex flex-col gap-[10px]">
+
+            <!-- 卡片 1 (图文) -->
+            <article class="bg-white p-5 rounded-[2px] shadow-[0_1px_3px_rgba(18,18,18,0.1)]">
+                <h2 class="text-[18px] font-bold leading-[1.6] mb-2.5 text-zhihu-text-main cursor-pointer hover:text-zhihu-blue">
+                    <span class="text-zhihu-red">奥密克戎</span>毒株变异了！这次的新变种比德尔塔克<span class="text-zhihu-red">戎</span>更厉害？
+                </h2>
+                <div class="flex gap-4">
+                    <img src="https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?w=400&h=225&fit=crop" alt="图解" class="w-[190px] h-[105px] object-cover rounded-[4px]">
+                    <div class="flex-1">
+                        <p class="text-[15px] leading-[1.6] text-zhihu-text-main text-clamp-3">
+                            <b>极萨学院冷哲：</b>XE来自于Omicron毒株内部重组。 XD<span class="text-zhihu-red">变异</span>毒株隶属于Delta AY.4分型下，这种Delta毒株获得了Omicron的BA.1的S蛋白<span class="text-zhihu-red">突变</span>，也就是我们之前说的德尔塔克戎毒株。 根据在公库GISAID...
+                            <span class="text-zhihu-blue hover:text-zhihu-blue-hover cursor-pointer inline-flex items-center gap-0.5 ml-1">阅读全文 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+                        </p>
+                    </div>
+                </div>
+                <!-- 底部操作栏 -->
+                <div class="flex items-center mt-4 text-[14px] text-zhihu-text-gray gap-5">
+                    <div class="flex items-center font-medium">
+                        <button class="bg-zhihu-light-blue hover:bg-zhihu-light-blue-hover text-zhihu-blue px-2.5 py-1.5 rounded-l-[3px] flex items-center gap-1.5 transition-colors">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 22h20L12 2z"/></svg> 赞同 199
+                        </button>
+                        <button class="bg-zhihu-light-blue hover:bg-zhihu-light-blue-hover text-zhihu-blue px-2 py-1.5 rounded-r-[3px] border-l border-white transition-colors">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22L22 2H2L12 22z"/></svg>
+                        </button>
+                    </div>
+                    <button class="comment-trigger-btn flex items-center gap-1.5 hover:text-gray-600">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.58 2 10c0 2.53 1.5 4.85 4.03 6.32l-.98 3.12a.5.5 0 00.62.61l3.58-1.12c.88.2 1.8.31 2.75.31 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>
+                        110条评论
+                    </button>
+                    <span class="flex items-center gap-1">04-01</span>
+                </div>
+            </article>
+
+            <!-- 卡片 2 (视频) -->
+            <article class="bg-white p-5 rounded-[2px] shadow-[0_1px_3px_rgba(18,18,18,0.1)]">
+                <h2 class="text-[18px] font-bold leading-[1.6] mb-2.5 text-zhihu-text-main cursor-pointer hover:text-zhihu-blue">
+                    全球传来坏消息！<span class="text-zhihu-red">奥密克戎</span>再次变异，西方彻底放弃，显得很兴奋
+                </h2>
+                <div class="flex gap-4">
+                    <div class="relative w-[190px] h-[105px] flex-shrink-0 cursor-pointer group">
+                        <img src="https://images.unsplash.com/photo-1584483766114-2cea6facdf57?w=400&h=225&fit=crop" alt="视频封面" class="w-full h-full object-cover rounded-[4px]">
+                        <!-- 播放按钮遮罩 -->
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors rounded-[4px]">
+                            <div class="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center pl-1">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="text-gray-800"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                        </div>
+                        <span class="absolute bottom-1 right-1.5 bg-black/70 text-white text-[11px] px-1.5 py-0.5 rounded-[2px] font-medium">3:14</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-[15px] leading-[1.6] text-zhihu-text-main text-clamp-3 mt-1">
+                            全球传来坏消息！奥密克戎再次变异，西方彻底放弃，显得很兴奋
+                            <span class="text-zhihu-blue hover:text-zhihu-blue-hover cursor-pointer inline-flex items-center gap-0.5 ml-1">阅读全文 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+                        </p>
+                    </div>
+                </div>
+                <!-- 底部操作栏 -->
+                <div class="flex items-center mt-4 text-[14px] text-zhihu-text-gray gap-5">
+                    <div class="flex items-center font-medium">
+                        <button class="bg-zhihu-light-blue hover:bg-zhihu-light-blue-hover text-zhihu-blue px-2.5 py-1.5 rounded-l-[3px] flex items-center gap-1.5 transition-colors">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 22h20L12 2z"/></svg> 赞同
+                        </button>
+                        <button class="bg-zhihu-light-blue hover:bg-zhihu-light-blue-hover text-zhihu-blue px-2 py-1.5 rounded-r-[3px] border-l border-white transition-colors">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22L22 2H2L12 22z"/></svg>
+                        </button>
+                    </div>
+                    <button class="comment-trigger-btn flex items-center gap-1.5 hover:text-gray-600">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.58 2 10c0 2.53 1.5 4.85 4.03 6.32l-.98 3.12a.5.5 0 00.62.61l3.58-1.12c.88.2 1.8.31 2.75.31 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>
+                        添加评论
+                    </button>
+                    <span class="flex items-center gap-1">03-11</span>
+                </div>
+            </article>
+
+            <!-- 卡片 3 (纯文本) -->
+            <article class="bg-white p-5 rounded-[2px] shadow-[0_1px_3px_rgba(18,18,18,0.1)]">
+                <h2 class="text-[18px] font-bold leading-[1.6] mb-2.5 text-zhihu-text-main cursor-pointer hover:text-zhihu-blue">
+                    现在全球疫情这么严重，新冠病毒<span class="text-zhihu-red">奥密克戎</span>变异毒株会怎样演化（<span class="text-zhihu-red">变异</span>）？
+                </h2>
+                <p class="text-[15px] leading-[1.6] text-zhihu-text-main">
+                    <b>匿名用户：</b>你以为的<span class="text-zhihu-red">变异</span>：<span class="text-zhihu-red">奥密克戎</span>在美国感染完两亿人，然后玩家点了致死性，两亿病人身上的<span class="text-zhihu-red">奥密克戎</span>秒变欧米伽，然后死了一亿八。 实际上的变异：奥密克戎...
+                    <span class="text-zhihu-blue hover:text-zhihu-blue-hover cursor-pointer inline-flex items-center gap-0.5 ml-1">阅读全文 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+                </p>
+                <!-- 底部操作栏 -->
+                <div class="flex items-center mt-4 text-[14px] text-zhihu-text-gray gap-5">
+                    <div class="flex items-center font-medium">
+                        <button class="bg-zhihu-light-blue hover:bg-zhihu-light-blue-hover text-zhihu-blue px-2.5 py-1.5 rounded-l-[3px] flex items-center gap-1.5 transition-colors">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 22h20L12 2z"/></svg> 赞同 120
+                        </button>
+                        <button class="bg-zhihu-light-blue hover:bg-zhihu-light-blue-hover text-zhihu-blue px-2 py-1.5 rounded-r-[3px] border-l border-white transition-colors">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22L22 2H2L12 22z"/></svg>
+                        </button>
+                    </div>
+                    <button class="comment-trigger-btn flex items-center gap-1.5 hover:text-gray-600">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.58 2 10c0 2.53 1.5 4.85 4.03 6.32l-.98 3.12a.5.5 0 00.62.61l3.58-1.12c.88.2 1.8.31 2.75.31 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>
+                        243条评论
+                    </button>
+                    <span class="flex items-center gap-1">04-01</span>
+                </div>
+            </article>
+
+            <!-- 卡片 4 (纯文本) -->
+            <article class="bg-white p-5 rounded-[2px] shadow-[0_1px_3px_rgba(18,18,18,0.1)]">
+                <h2 class="text-[18px] font-bold leading-[1.6] mb-2.5 text-zhihu-text-main cursor-pointer hover:text-zhihu-blue">
+                    苏州发现<span class="text-zhihu-red">奥密克戎</span>新变种，与全球已知毒株均不同源，可能会对疫情产生哪些影响？
+                </h2>
+                <p class="text-[15px] leading-[1.6] text-zhihu-text-main">
+                    <b>圣光出鞘：</b>说国内没有变异条件的，与苏州接壤的上海，奥密克戎已经传播几万次了。 没事，你们就整活吧，迟早整出来个大活。
+                    <span class="text-zhihu-blue hover:text-zhihu-blue-hover cursor-pointer inline-flex items-center gap-0.5 ml-1">阅读全文 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+                </p>
+                <!-- 底部操作栏 -->
+                <div class="flex items-center mt-4 text-[14px] text-zhihu-text-gray gap-5">
+                    <div class="flex items-center font-medium">
+                        <button class="bg-zhihu-light-blue hover:bg-zhihu-light-blue-hover text-zhihu-blue px-2.5 py-1.5 rounded-l-[3px] flex items-center gap-1.5 transition-colors">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 22h20L12 2z"/></svg> 赞同 500
+                        </button>
+                        <button class="bg-zhihu-light-blue hover:bg-zhihu-light-blue-hover text-zhihu-blue px-2 py-1.5 rounded-r-[3px] border-l border-white transition-colors">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22L22 2H2L12 22z"/></svg>
+                        </button>
+                    </div>
+                    <button class="comment-trigger-btn flex items-center gap-1.5 hover:text-gray-600">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.58 2 10c0 2.53 1.5 4.85 4.03 6.32l-.98 3.12a.5.5 0 00.62.61l3.58-1.12c.88.2 1.8.31 2.75.31 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>
+                        34条评论
+                    </button>
+                    <span class="flex items-center gap-1">04-01</span>
+                </div>
+            </article>
+
+            <!-- 卡片 5 (视频) -->
+            <article class="bg-white p-5 rounded-[2px] shadow-[0_1px_3px_rgba(18,18,18,0.1)]">
+                <h2 class="text-[18px] font-bold leading-[1.6] mb-2.5 text-zhihu-text-main cursor-pointer hover:text-zhihu-blue">
+                    “<span class="text-zhihu-red">奥密克戎</span>”变异株引全球警惕 澳大利亚人照旧抗议，街头人山人海
+                </h2>
+                <div class="flex gap-4">
+                    <div class="relative w-[190px] h-[105px] flex-shrink-0 cursor-pointer group">
+                        <img src="https://images.unsplash.com/photo-1577908906249-14a0e107fb08?w=400&h=225&fit=crop" alt="视频封面2" class="w-full h-full object-cover rounded-[4px]">
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors rounded-[4px]">
+                            <div class="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center pl-1">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="text-gray-800"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                        </div>
+                        <span class="absolute bottom-1 right-1.5 bg-black/70 text-white text-[11px] px-1.5 py-0.5 rounded-[2px] font-medium">0:49</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-[15px] leading-[1.6] text-zhihu-text-main text-clamp-3">
+                            新冠变异毒株Omicron（奥密克戎）引发全球警惕之际，澳大利亚多地依然在举行抗议。当地时间27日，上千名抗议者聚集在墨尔本市中心示威，反对政府的疫苗接种政策。当天，西澳大利亚州、悉尼和黄金海岸也举行了类似的抗议活...
+                            <span class="text-zhihu-blue hover:text-zhihu-blue-hover cursor-pointer inline-flex items-center gap-0.5 ml-1">阅读全文 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+                        </p>
+                    </div>
+                </div>
+                <!-- 底部操作栏 -->
+                <div class="flex items-center mt-4 text-[14px] text-zhihu-text-gray gap-5">
+                    <div class="flex items-center font-medium">
+                        <button class="bg-zhihu-light-blue hover:bg-zhihu-light-blue-hover text-zhihu-blue px-2.5 py-1.5 rounded-l-[3px] flex items-center gap-1.5 transition-colors">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 22h20L12 2z"/></svg> 赞同
+                        </button>
+                        <button class="bg-zhihu-light-blue hover:bg-zhihu-light-blue-hover text-zhihu-blue px-2 py-1.5 rounded-r-[3px] border-l border-white transition-colors">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22L22 2H2L12 22z"/></svg>
+                        </button>
+                    </div>
+                    <button class="comment-trigger-btn flex items-center gap-1.5 hover:text-gray-600">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.58 2 10c0 2.53 1.5 4.85 4.03 6.32l-.98 3.12a.5.5 0 00.62.61l3.58-1.12c.88.2 1.8.31 2.75.31 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>
+                        添加评论
+                    </button>
+                    <span class="flex items-center gap-1">03-11</span>
+                </div>
+            </article>
+
+        </div>
+
+        <!-- 右侧：侧边栏 -->
+        <aside class="w-[296px]">
+
+            <!-- 搜索发现卡片 -->
+            <div class="bg-white rounded-[2px] shadow-[0_1px_3px_rgba(18,18,18,0.1)] mb-4">
+                <div class="px-4 py-3 border-b border-gray-100 flex items-center">
+                    <h3 class="font-bold text-[15px] text-gray-800">搜索发现</h3>
+                </div>
+                <div class="py-2">
+                    <ul class="text-[14px]">
+                        <li>
+                            <a href="#" class="flex items-center justify-between px-4 py-2 hover:bg-gray-50 transition-colors">
+                                <span class="truncate text-zhihu-text-main">法国 2022 年总统选举一轮投票</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="#f1403c" class="flex-shrink-0 ml-2"><path d="M12 2C8 6 6 10 6 14c0 3.31 2.69 6 6 6s6-2.69 6-6c0-4-2-8-6-12zM9 16c0-1.66 1.34-3 3-3s3 1.34 3 3c0 1.66-1.34 3-3 3s-3-1.34-3-3z"/></svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center justify-between px-4 py-2 hover:bg-gray-50 transition-colors">
+                                <span class="truncate text-zhihu-text-main">2022五一放假调休共 5 天</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="#f1403c" class="flex-shrink-0 ml-2"><path d="M12 2C8 6 6 10 6 14c0 3.31 2.69 6 6 6s6-2.69 6-6c0-4-2-8-6-12zM9 16c0-1.66 1.34-3 3-3s3 1.34 3 3c0 1.66-1.34 3-3 3s-3-1.34-3-3z"/></svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center justify-between px-4 py-2 hover:bg-gray-50 transition-colors">
+                                <span class="truncate text-zhihu-text-main">四川航空回应飞行员发布仇恨言论</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="#f1403c" class="flex-shrink-0 ml-2"><path d="M12 2C8 6 6 10 6 14c0 3.31 2.69 6 6 6s6-2.69 6-6c0-4-2-8-6-12zM9 16c0-1.66 1.34-3 3-3s3 1.34 3 3c0 1.66-1.34 3-3 3s-3-1.34-3-3z"/></svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center justify-between px-4 py-2 hover:bg-gray-50 transition-colors">
+                                <span class="truncate text-zhihu-text-main">11日起广州中小学停课停考</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center justify-between px-4 py-2 hover:bg-gray-50 transition-colors">
+                                <span class="truncate text-zhihu-text-main">中美疾控中心专家发布香港死亡病例数据</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center justify-between px-4 py-2 hover:bg-gray-50 transition-colors">
+                                <span class="truncate text-zhihu-text-main">民航局回应东航坠机传言</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center justify-between px-4 py-2 hover:bg-gray-50 transition-colors">
+                                <span class="truncate text-zhihu-text-main">昆明新增 1 例系专升本考试学生</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center justify-between px-4 py-2 hover:bg-gray-50 transition-colors">
+                                <span class="truncate text-zhihu-text-main">上海最大家用氧企业停产</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center justify-between px-4 py-2 hover:bg-gray-50 transition-colors">
+                                <span class="truncate text-zhihu-text-main">微信农场</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center justify-between px-4 py-2 hover:bg-gray-50 transition-colors">
+                                <span class="truncate text-zhihu-text-main">面包车撞兰博基尼被起诉</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 底部链接与备案信息 -->
+            <footer class="text-[13px] text-zhihu-text-gray leading-[2.2] px-2">
+                <div>
+                    <a href="#" class="hover:text-gray-700">刘看山</a> <a href="#" class="hover:text-gray-700">知乎指南</a> <a href="#" class="hover:text-gray-700">知乎协议</a> <a href="#" class="hover:text-gray-700">知乎隐私保护指引</a>
+                </div>
+                <div>
+                    <a href="#" class="hover:text-gray-700">应用工作</a>
+                </div>
+                <div>
+                    <a href="#" class="hover:text-gray-700">侵权举报</a> <a href="#" class="hover:text-gray-700">网上有害信息举报专区</a>
+                </div>
+                <div>
+                    <a href="#" class="hover:text-gray-700">京 ICP 证 110745 号</a>
+                </div>
+                <div>
+                    <a href="#" class="hover:text-gray-700">京 ICP 备 13052560 号 - 1</a>
+                </div>
+                <div>
+                    <a href="#" class="hover:text-gray-700">京公网安备 11010802020088 号</a>
+                </div>
+                <div>
+                    <a href="#" class="hover:text-gray-700">互联网药品信息服务资格证书</a>
+                </div>
+                <div class="flex items-center gap-1">
+                    <!-- 警徽占位圆圈代替复杂图片 -->
+                    <span class="inline-block w-4 h-4 bg-orange-400 rounded-full flex items-center justify-center text-[8px] text-white">警</span>
+                    <a href="#" class="hover:text-gray-700">(京) - 非经营性 - 2017 - 0067</a>
+                </div>
+                <div>服务热线：400-919-0001</div>
+                <div>违法和不良信息举报：010-82716601</div>
+                <div>举报邮箱：<a href="mailto:jubao@zhihu.com" class="hover:text-gray-700">jubao@zhihu.com</a></div>
+                <div>
+                    <a href="#" class="hover:text-gray-700">儿童色情信息举报专区</a>
+                </div>
+                <div>
+                    <a href="#" class="hover:text-gray-700">信息安全漏洞反馈专区</a>
+                </div>
+                <div>
+                    <a href="#" class="hover:text-gray-700">内容从业人员违法违规行为举报</a>
+                </div>
+                <div>
+                    <a href="#" class="hover:text-gray-700">证照中心</a> <a href="#" class="hover:text-gray-700">Investor Relations</a>
+                </div>
+                <div>联系我们 © 2022 知乎</div>
+
+                <!-- 适老化无障碍服务按钮 -->
+                <button class="mt-4 flex items-center gap-2 border border-zhihu-border bg-white rounded-[3px] px-3 py-1.5 hover:bg-gray-50 transition-colors text-zhihu-text-main shadow-sm">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    <div class="flex flex-col text-left leading-[1.2]">
+                        <span class="text-[12px]">适老化</span>
+                        <span class="text-[12px]">无障碍服务</span>
+                    </div>
+                </button>
+            </footer>
+
+        </aside>
+
+    </main>
+
+</div>
+
+<!-- 返回顶部按钮 -->
+<button id="back-to-top" class="fixed bottom-6 right-6 w-10 h-10 bg-white rounded shadow-[0_1px_3px_rgba(18,18,18,0.1)] flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors hidden z-40">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<!-- 登录弹窗 (默认隐藏) -->
+<div id="login-modal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
+    <div class="bg-white w-[400px] rounded-[2px] shadow-xl relative overflow-hidden flex flex-col">
+        <!-- 关闭按钮 -->
+        <button id="close-modal-btn" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 z-10">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+
+        <div class="px-8 pt-10 pb-8 flex-1 flex flex-col items-center">
+            <h2 class="text-[24px] font-medium text-zhihu-text-main mb-8">密码登录</h2>
+
+            <div class="w-full space-y-4">
+                <div class="border-b border-gray-200 py-2 focus-within:border-zhihu-blue transition-colors">
+                    <input type="text" placeholder="手机号或邮箱" class="w-full text-[14px] outline-none placeholder-gray-400 text-zhihu-text-main" />
+                </div>
+                <div class="border-b border-gray-200 py-2 focus-within:border-zhihu-blue transition-colors">
+                    <input type="password" placeholder="密码" class="w-full text-[14px] outline-none placeholder-gray-400 text-zhihu-text-main" />
+                </div>
+            </div>
+
+            <div class="w-full flex justify-between items-center mt-4 text-[13px] text-zhihu-text-gray">
+                <div class="flex items-center gap-1 cursor-pointer hover:text-gray-600">
+                    海外手机号
+                </div>
+                <div class="cursor-pointer hover:text-gray-600">
+                    忘记密码？
+                </div>
+            </div>
+
+            <button class="w-full bg-zhihu-blue text-white rounded-[3px] py-2.5 mt-6 font-medium hover:bg-zhihu-blue-hover transition-colors text-[14px]">
+                注册/登录
+            </button>
+
+            <p class="text-[13px] text-gray-400 mt-6 text-center">
+                未注册手机验证后自动登录，注册即代表同意 <a href="#" class="text-zhihu-blue hover:underline">《知乎协议》</a> <a href="#" class="text-zhihu-blue hover:underline">《隐私保护指引》</a>
+            </p>
+        </div>
+
+        <div class="bg-gray-50 border-t border-gray-100 py-4 px-8 flex justify-between items-center text-[13px] text-zhihu-text-gray">
+            <div class="flex gap-4">
+                <span class="cursor-pointer hover:text-gray-600 flex items-center gap-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-[#00c800]"><path d="M8.2 19.3L2 13.1l1.4-1.4 4.8 4.8 12.4-12.4 1.4 1.4z"/></svg>微信</span>
+                <span class="cursor-pointer hover:text-gray-600 flex items-center gap-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-[#e84c3d]"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>QQ</span>
+                <span class="cursor-pointer hover:text-gray-600 flex items-center gap-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-[#e84c3d]"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>微博</span>
+            </div>
+            <span class="cursor-pointer hover:text-gray-600">验证码登录</span>
+        </div>
+    </div>
+</div>
+
+<!-- 评论弹窗 (默认隐藏) -->
+<div id="comment-modal" class="fixed inset-0 bg-black/50 hidden z-[60] flex items-center justify-center">
+    <!-- 弹窗容器 -->
+    <div class="relative w-[600px] bg-white rounded-[4px] shadow-xl flex flex-col h-[600px] max-h-[90vh]">
+        <!-- 右上角悬浮关闭按钮 (位于弹窗外部右侧) -->
+        <button id="close-comment-btn" class="absolute top-0 -right-12 text-gray-300 hover:text-white z-10 transition-colors">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+
+        <!-- 头部 -->
+        <div class="flex items-center justify-between px-5 h-[52px] border-b border-gray-100 flex-shrink-0">
+            <h3 class="font-bold text-[15px] text-zhihu-text-main">110条评论</h3>
+            <button class="flex items-center gap-1.5 text-[14px] text-gray-500 hover:text-gray-700 transition-colors">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V7a5 5 0 0 1 10 0v4"></path><path d="M7 11v4a5 5 0 0 0 10 0v-4"></path><path d="M12 3v4"></path><path d="M12 17v4"></path></svg>
+                切换为时间排序
+            </button>
+        </div>
+
+        <!-- 评论列表 (可滚动) -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-6">
+
+            <!-- 评论 1 -->
+            <div class="flex gap-3">
+                <div class="w-7 h-7 rounded bg-gray-200 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-gray-400"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                </div>
+                <div class="flex-1">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-[14px] font-medium text-zhihu-text-main">知乎用户</span>
+                        <span class="text-[13px] text-gray-400">03-30</span>
+                    </div>
+                    <p class="text-[14px] text-zhihu-text-main leading-relaxed mb-2.5">多谢科普</p>
+                    <div class="flex items-center text-[13px] text-gray-400 gap-4">
+                        <button class="flex items-center gap-1 hover:text-gray-600 transition-colors"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2 8.5C2 7.12 3.12 6 4.5 6h2C7.88 6 9 7.12 9 8.5v9C9 18.88 7.88 20 6.5 20h-2C3.12 20 2 18.88 2 17.5v-9zM11.53 4.68C11.83 3.65 12.87 3 13.95 3h.14c1.23 0 2.22 1.05 2.1 2.28l-.34 3.72h3.4C20.65 9 22 10.35 22 12c0 .35-.06.69-.17 1l-2.07 6c-.36 1.05-1.36 1.76-2.47 1.76H11.5c-1.38 0-2.5-1.12-2.5-2.5V9.41c0-.66.26-1.3.73-1.77l1.8-1.8v-.01c0-.01-.01-.01-.01-.02.01-.02.01-.04.01-.06v-1.07z"/></svg> 14</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评论 2 (回复) -->
+            <div class="flex gap-3">
+                <div class="w-7 h-7 rounded bg-gray-200 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-gray-400"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                </div>
+                <div class="flex-1">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <div class="text-[14px]">
+                            <span class="font-medium text-zhihu-text-main">知乎用户</span>
+                            <span class="text-gray-400 mx-1.5 text-[13px]">回复</span>
+                            <span class="text-gray-500">天真岁月不可欺</span>
+                        </div>
+                        <span class="text-[13px] text-gray-400">03-30</span>
+                    </div>
+                    <p class="text-[14px] text-zhihu-text-main leading-relaxed mb-2.5">嗨，这话说得。于我而言，把我之前不了解的科学知识，用通俗易懂的方式讲出来，就是科普。可能宁是专家，不需要这些。仁者见仁吧。另外，观点不同可以理解，但没必要直接贴标签吧？论迹不论心，而且，我不觉得答主有蹭热点的必要。</p>
+                    <div class="flex items-center text-[13px] text-gray-400 gap-4">
+                        <button class="flex items-center gap-1 hover:text-gray-600 transition-colors"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2 8.5C2 7.12 3.12 6 4.5 6h2C7.88 6 9 7.12 9 8.5v9C9 18.88 7.88 20 6.5 20h-2C3.12 20 2 18.88 2 17.5v-9zM11.53 4.68C11.83 3.65 12.87 3 13.95 3h.14c1.23 0 2.22 1.05 2.1 2.28l-.34 3.72h3.4C20.65 9 22 10.35 22 12c0 .35-.06.69-.17 1l-2.07 6c-.36 1.05-1.36 1.76-2.47 1.76H11.5c-1.38 0-2.5-1.12-2.5-2.5V9.41c0-.66.26-1.3.73-1.77l1.8-1.8v-.01c0-.01-.01-.01-.01-.02.01-.02.01-.04.01-.06v-1.07z"/></svg> 45</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评论 3 (回复) -->
+            <div class="flex gap-3">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mumu&backgroundColor=e2e8f0" alt="avatar" class="w-7 h-7 rounded flex-shrink-0">
+                <div class="flex-1">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <div class="text-[14px]">
+                            <span class="font-medium text-zhihu-text-main">木木</span>
+                            <span class="text-gray-400 mx-1.5 text-[13px]">回复</span>
+                            <span class="text-gray-500">天真岁月不可欺</span>
+                        </div>
+                        <span class="text-[13px] text-gray-400">03-31</span>
+                    </div>
+                    <p class="text-[14px] text-zhihu-text-main leading-relaxed mb-2.5">那碍着您什么事了？管的未免太宽了</p>
+                    <div class="flex items-center text-[13px] text-gray-400 gap-5 mb-4">
+                        <button class="flex items-center gap-1 hover:text-gray-600 transition-colors"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2 8.5C2 7.12 3.12 6 4.5 6h2C7.88 6 9 7.12 9 8.5v9C9 18.88 7.88 20 6.5 20h-2C3.12 20 2 18.88 2 17.5v-9zM11.53 4.68C11.83 3.65 12.87 3 13.95 3h.14c1.23 0 2.22 1.05 2.1 2.28l-.34 3.72h3.4C20.65 9 22 10.35 22 12c0 .35-.06.69-.17 1l-2.07 6c-.36 1.05-1.36 1.76-2.47 1.76H11.5c-1.38 0-2.5-1.12-2.5-2.5V9.41c0-.66.26-1.3.73-1.77l1.8-1.8v-.01c0-.01-.01-.01-.01-.02.01-.02.01-.04.01-.06v-1.07z"/></svg> 赞</button>
+                        <button class="flex items-center gap-1.5 hover:text-gray-600 transition-colors"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg> 回复</button>
+                        <button class="flex items-center gap-1.5 hover:text-gray-600 transition-colors"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22 15.5c0 1.38-1.12 2.5-2.5 2.5h-2c-1.38 0-2.5-1.12-2.5-2.5v-9c0-1.38 1.12-2.5 2.5-2.5h2c1.38 0 2.5 1.12 2.5 2.5v9zM12.47 19.32c-.3 1.03-1.34 1.68-2.42 1.68h-.14c-1.23 0-2.22-1.05-2.1-2.28l.34-3.72h-3.4C3.35 15 2 13.65 2 12c0-.35.06-.69.17-1l2.07-6c.36-1.05 1.36-1.76 2.47-1.76H12.5c1.38 0 2.5 1.12 2.5 2.5v7.09c0 .66-.26 1.3-.73 1.77l-1.8 1.8v.01c0 .01.01.01.01.02-.01.02-.01.04-.01.06v1.07z"/></svg> 踩</button>
+                        <button class="flex items-center gap-1 hover:text-gray-600 transition-colors"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg> 举报</button>
+                    </div>
+                    <button class="text-[13px] text-gray-500 hover:text-gray-700 hover:bg-gray-200 transition-colors bg-gray-100 px-3 py-1.5 rounded-[3px] mt-1 font-medium">展开其他 1 条回复</button>
+                </div>
+            </div>
+
+            <!-- 评论 4 -->
+            <div class="flex gap-3">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Guess2&backgroundColor=d1d5db" alt="avatar" class="w-7 h-7 rounded flex-shrink-0">
+                <div class="flex-1">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-[14px] font-medium text-zhihu-text-main">猜猜看吧</span>
+                        <span class="text-[13px] text-gray-400"></span>
+                    </div>
+                    <p class="text-[14px] text-zhihu-text-main leading-relaxed mb-3">以色列发现第四针没太大用，准备打第五针，你们自己想</p>
+                    <img src="https://images.unsplash.com/photo-1584483766114-2cea6facdf57?w=200&h=150&fit=crop" alt="附图" class="w-[120px] rounded-[4px] border border-gray-100 object-cover">
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 底部输入框 -->
+        <div class="px-5 py-3 border-t border-gray-100 flex items-center gap-3 bg-white flex-shrink-0 rounded-b-[4px]">
+            <div class="flex-1 bg-gray-50 rounded-[4px] border border-gray-200 focus-within:border-zhihu-blue focus-within:bg-white flex items-center px-4 h-[40px] transition-colors overflow-hidden">
+                <input type="text" placeholder="写下你的评论..." class="flex-1 bg-transparent text-[14px] outline-none placeholder-gray-400 text-zhihu-text-main" />
+                <div class="flex items-center gap-3 text-gray-400 ml-2">
+                    <button class="hover:text-gray-600 transition-colors"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></button>
+                    <button class="hover:text-gray-600 transition-colors"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg></button>
+                </div>
+            </div>
+            <button class="bg-[#8ec2fc] text-white px-5 py-[9px] rounded-[3px] text-[14px] font-medium cursor-not-allowed transition-colors" id="publish-btn">发布</button>
+        </div>
+    </div>
+</div>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录测试页面</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-md mx-auto bg-white p-8 rounded shadow">
+        <h1 class="text-2xl font-bold mb-4">登录功能测试</h1>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium mb-2">手机号或邮箱</label>
+                <input type="text" id="test-email" class="w-full border px-3 py-2 rounded" placeholder="test@example.com">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2">密码</label>
+                <input type="password" id="test-password" class="w-full border px-3 py-2 rounded" placeholder="password123">
+            </div>
+
+            <button id="test-login-btn" class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600">
+                测试登录
+            </button>
+
+            <div id="test-result" class="mt-4 p-4 rounded hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('test-login-btn').addEventListener('click', async () => {
+            const email = document.getElementById('test-email').value;
+            const password = document.getElementById('test-password').value;
+            const resultDiv = document.getElementById('test-result');
+
+            resultDiv.classList.remove('hidden', 'bg-green-100', 'bg-red-100');
+            resultDiv.textContent = '正在登录...';
+
+            try {
+                const response = await fetch('http://localhost:8081/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        phoneOrEmail: email,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.code === 200) {
+                    resultDiv.classList.add('bg-green-100');
+                    resultDiv.textContent = '登录成功！用户: ' + JSON.stringify(data.data);
+                } else {
+                    resultDiv.classList.add('bg-red-100');
+                    resultDiv.textContent = '登录失败: ' + data.message;
+                }
+            } catch (error) {
+                resultDiv.classList.add('bg-red-100');
+                resultDiv.textContent = '请求失败: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
